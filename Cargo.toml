@@ -21,3 +21,5 @@ strip = true
 [features]
 # Test build: armies try orders that zone of control forbids.
 selftest = []
+# Test build: opens the map mode by itself, for runs without a player.
+maptest = []

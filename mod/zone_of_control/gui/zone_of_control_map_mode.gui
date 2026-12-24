@@ -1,0 +1,208 @@
+﻿# Added as a widget of its own, so it does not replace any of the game's or other mods' interface files.
+widget = {
+	name = "zone_of_control_map_mode_button"
+	parentanchor = bottom|right
+	position = { -68 -214 }
+	size = { 38 38 }
+	layer = middle
+	visible = "[And4( CanChangeMapMode, IsDefaultGUIMode, Not( Or3( IsGameViewOpen( 'barbershop' ), IsRightWindowOpen, GetVariableSystem.Exists( 'mapmodes_expand' ) ) ), Not( IsPauseMenuShown ) )]"
+
+	icon_button_mapmode = {
+		size = { 38 38 }
+
+		blockoverride "mm_datacontext"
+		{
+			datacontext = "[GetMapMode( 'zone_of_control' )]"
+		}
+
+		blockoverride "mm_icon"
+		{
+			size = { 28 28 }
+		}
+	}
+}
+
+# Legend and name of the map mode. The banner's own name list cannot be extended from another file.
+widget = {
+	name = "zone_of_control_map_mode_name"
+	parentanchor = bottom|hcenter
+	position = { 0 -4 }
+	size = { 300 26 }
+	layer = middle
+	alwaystransparent = yes
+	visible = "[And4( IsMapMode( 'zone_of_control' ), Not( IsMapModeOverlayOverride ), Not( IsGameViewOpen( 'barbershop' ) ), Not( IsPauseMenuShown ) )]"
+
+	text_single = {
+		parentanchor = center
+		text = "zone_of_control"
+		align = center
+		using = Font_Size_Medium
+	}
+}
+
+flowcontainer = {
+	name = "zone_of_control_map_mode_legend"
+	parentanchor = bottom|left
+	position = { 350 -62 }
+	direction = vertical
+	spacing = 2
+	margin = { 10 8 }
+	layer = bottom
+	alwaystransparent = yes
+	visible = "[And3( IsMapMode( 'zone_of_control' ), IsDefaultGUIMode, Not( IsPauseMenuShown ) )]"
+
+	background = {
+		using = Background_Area_Dark
+	}
+
+	flowcontainer = {
+		spacing = 6
+
+		icon = {
+			parentanchor = vcenter
+			size = { 14 14 }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.106 0.310 0.769 1 }
+		}
+
+		text_single = {
+			parentanchor = vcenter
+			text = "ZONE_OF_CONTROL_LEGEND_OWN_FORT"
+		}
+	}
+
+	flowcontainer = {
+		spacing = 6
+
+		icon = {
+			parentanchor = vcenter
+			size = { 14 14 }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.490 0.690 0.949 1 }
+		}
+
+		text_single = {
+			parentanchor = vcenter
+			text = "ZONE_OF_CONTROL_LEGEND_OWN_ZONE"
+		}
+	}
+
+	flowcontainer = {
+		spacing = 6
+
+		icon = {
+			parentanchor = vcenter
+			size = { 14 14 }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.490 0.690 0.949 1 }
+		}
+
+		icon = {
+			parentanchor = vcenter
+			size = { 14 14 }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.941 0.541 0.478 1 }
+		}
+
+		text_single = {
+			parentanchor = vcenter
+			text = "ZONE_OF_CONTROL_LEGEND_BOTH"
+		}
+	}
+
+	flowcontainer = {
+		spacing = 6
+
+		icon = {
+			parentanchor = vcenter
+			size = { 14 14 }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.702 0.071 0.090 1 }
+		}
+
+		text_single = {
+			parentanchor = vcenter
+			text = "ZONE_OF_CONTROL_LEGEND_ENEMY_FORT"
+		}
+	}
+
+	flowcontainer = {
+		spacing = 6
+
+		icon = {
+			parentanchor = vcenter
+			size = { 14 14 }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.941 0.541 0.478 1 }
+		}
+
+		text_single = {
+			parentanchor = vcenter
+			text = "ZONE_OF_CONTROL_LEGEND_ENEMY_ZONE"
+		}
+	}
+
+	flowcontainer = {
+		spacing = 6
+
+		icon = {
+			parentanchor = vcenter
+			size = { 14 14 }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.949 0.890 0.627 1 }
+		}
+
+		text_single = {
+			parentanchor = vcenter
+			text = "ZONE_OF_CONTROL_LEGEND_GAP"
+		}
+	}
+
+	flowcontainer = {
+		spacing = 6
+
+		icon = {
+			parentanchor = vcenter
+			size = { 14 14 }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.431 0.384 0.314 1 }
+		}
+
+		text_single = {
+			parentanchor = vcenter
+			text = "ZONE_OF_CONTROL_LEGEND_OTHER_FORT"
+		}
+	}
+
+	flowcontainer = {
+		spacing = 6
+
+		icon = {
+			parentanchor = vcenter
+			size = { 14 14 }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.710 0.655 0.557 1 }
+		}
+
+		text_single = {
+			parentanchor = vcenter
+			text = "ZONE_OF_CONTROL_LEGEND_OTHER_ZONE"
+		}
+	}
+
+	flowcontainer = {
+		spacing = 6
+
+		icon = {
+			parentanchor = vcenter
+			size = { 14 14 }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.333 0.376 0.420 1 }
+		}
+
+		text_single = {
+			parentanchor = vcenter
+			text = "ZONE_OF_CONTROL_LEGEND_EMPTY"
+		}
+	}
+}

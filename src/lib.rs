@@ -5,8 +5,11 @@
 //!   replaced by the cheapest one that does not, or by "no route";
 //! * the function that gives a unit its path, so no order can get around the search;
 //! * the daily march step, which remembers return provinces and re-plans when forts change hands.
+//!
+//! Two more hooks colour the map mode (src/map.rs).
 mod game;
 mod hook;
+mod map;
 mod proxy;
 mod rules;
 
@@ -570,7 +573,7 @@ unsafe fn start() {
     let env = |k: &str| std::env::var(k).ok();
     // Active only while the mod is enabled in the launcher's playset.
     let enabled = std::fs::read_to_string(dir.join("dlc_load.json")).is_ok_and(|s| s.contains("mod/zone_of_control.mod"));
-    if !enabled && env("ZOC_FORCE").is_none() {
+    if !enabled && env("ZOC_FORCE").is_none() && !cfg!(feature = "maptest") {
         return;
     }
     let ini = std::fs::read_to_string(dir.join("mod/zone_of_control/zone_of_control.ini")).unwrap_or_default();
@@ -609,6 +612,7 @@ unsafe fn start() {
     O_SET_PATH.store(arena.hook(at(SET_PATH), 7, set_path as *const () as usize), Relaxed);
     O_SET_LOCATION.store(arena.hook(at(SET_LOCATION), 5, set_location as *const () as usize), Relaxed);
     O_DAILY.store(arena.hook(at(DAILY_STEP), 7, daily as *const () as usize), Relaxed);
+    map::install(&mut arena);
     let c = cfg();
     log(&format!("active: fort level {}+ projects a zone, raiders exempt: {}, enforce: {}", c.min_fort_level, c.raiders_exempt, c.enforce));
 }
