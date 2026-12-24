@@ -21,6 +21,17 @@ writes "not active" to `logs/zone_of_control.log` and leaves the game alone.
 The EU4 rules follow the EU4 wiki. The sea, raider, retreat and lock-in rules are choices made
 for CK3.
 
+## Map mode
+The round tower button above the map mode buttons opens the "Zone of Control" map mode.
+
+- Blue: your realm and your side in a war. Dark is a fort, light the land it controls.
+- Red: your enemies, in the same way. Blue with red stripes is controlled by both sides.
+- Yellow: land in your realm that no fort controls.
+- Brown: everybody else. Slate grey: controlled by nobody.
+
+"Enemy" means at war with you now. The map follows sieges, wars and new fort levels as they happen.
+In debug mode the game's own construction map mode is not affected.
+
 ## Install
 Build, close the game, run the installer, then add "Zone of Control" to the playset.
 
@@ -38,6 +49,7 @@ Multiplayer is untested: every player would need the same DLL, mod and settings.
 ## Code
 - `src/rules.rs`: the rules and the route search, with unit tests (`cargo test --lib`)
 - `src/lib.rs`: the hooks and the return-province journal
+- `src/map.rs`: the colours of the map mode; its name, button and legend are files in `mod/`
 - `src/game.rs`: addresses, structure offsets and signatures for 1.21.2
 - `src/proxy.rs`, `build.rs`: pass winhttp.dll calls on to the real one
 - `src/hook.rs`: function hooking
@@ -54,6 +66,9 @@ Steps the rules exempt are counted apart: `locked` (past the turning point), `re
 `forced` (the game moved the army itself).
 `cargo build --release --features selftest --target-dir target/selftest` makes a build in which
 armies keep trying forbidden orders; run it with `ZOC_DLL=<that dll>` and look for `ILLEGAL 0`.
+
+`cargo build --release --features maptest --target-dir target/maptest` makes a build that opens the
+map mode by itself 15 seconds after a save has loaded and logs what it counted.
 
 ## After a game patch
 Every address in `src/game.rs` has to be found again and its signature updated, and the

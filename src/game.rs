@@ -26,6 +26,18 @@ pub const HOSTILE: usize = 0x3138df0;
 pub const FRIENDLY: usize = 0x31390b0;
 pub const CONTROLLER: usize = 0x28cc180;
 pub const PUSH_BACK: usize = 0x8d4d30;
+pub const LIEGE: usize = 0x2dc3100;
+pub const MAP_COLOURS: usize = 0xecd120;
+pub const MAP_RECOLOUR: usize = 0xbab070;
+pub const MAP_UPDATE: usize = 0xafa180;
+#[cfg(feature = "maptest")]
+pub const SET_MAP_MODE: usize = 0xb002e0;
+#[cfg(feature = "maptest")]
+pub const MAP_MODES: usize = 0x8d4be0;
+#[cfg(feature = "maptest")]
+pub const KEY_HASH: usize = 0x450fb50;
+#[cfg(feature = "maptest")]
+pub const FIND_MODE: usize = 0x8d5e40;
 
 pub const SIGNATURES: &[(&str, usize, [u8; 16])] = &[
     ("ASTAR", ASTAR, [0x4c, 0x89, 0x44, 0x24, 0x18, 0x48, 0x89, 0x54, 0x24, 0x10, 0x55, 0x53, 0x56, 0x57, 0x41, 0x54]),
@@ -41,12 +53,17 @@ pub const SIGNATURES: &[(&str, usize, [u8; 16])] = &[
     ("FRIENDLY", FRIENDLY, [0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x48]),
     ("CONTROLLER", CONTROLLER, [0x8b, 0x81, 0xc4, 0x09, 0x00, 0x00, 0x41, 0xba, 0xff, 0xff, 0xff, 0xff, 0x4c, 0x8b, 0xc2, 0x41]),
     ("PUSH_BACK", PUSH_BACK, [0x48, 0x89, 0x5c, 0x24, 0x18, 0x48, 0x89, 0x74, 0x24, 0x20, 0x57, 0x48, 0x83, 0xec, 0x20, 0x48]),
+    ("LIEGE", LIEGE, [0x48, 0x8b, 0x81, 0xc8, 0x01, 0x00, 0x00, 0x48, 0x8b, 0x91, 0xc0, 0x01, 0x00, 0x00, 0x48, 0x85]),
+    ("MAP_COLOURS", MAP_COLOURS, [0x48, 0x8b, 0xc4, 0x48, 0x89, 0x58, 0x10, 0x4c, 0x89, 0x48, 0x20, 0x88, 0x48, 0x08, 0x55, 0x56]),
+    ("MAP_RECOLOUR", MAP_RECOLOUR, [0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x18, 0x48, 0x89, 0x74, 0x24, 0x20, 0x48]),
+    ("MAP_UPDATE", MAP_UPDATE, [0x48, 0x89, 0x5c, 0x24, 0x18, 0x55, 0x56, 0x57, 0x41, 0x56, 0x41, 0x57, 0x48, 0x8d, 0x6c, 0x24]),
 ];
 
 const GAME_STATE: usize = 0x68DFBA0;
 const CHARACTERS: usize = 0x68D6408;
 const ARMIES: usize = 0x6A94648;
 const MOVEMENT_LOCKED: usize = 0x68E0B68;
+const PLAYER: usize = 0x5D705C0;
 
 const TAG_UNIT: u32 = 0x556E6974;
 const TAG_CHAR: u32 = 0x43686172;
@@ -86,6 +103,22 @@ pub unsafe fn character(id: u32) -> Option<P> {
         return None;
     }
     lookup(CHARACTERS, id, 0x18).filter(|c| rd::<u32>(*c, 0x1C) == TAG_CHAR)
+}
+
+pub unsafe fn player() -> Option<P> {
+    character(global(PLAYER))
+}
+
+/// Id of the ruler at the top of a character's realm.
+pub unsafe fn top_liege(mut ch: P) -> u32 {
+    for _ in 0..8 {
+        let up: P = call!(LIEGE, fn(P) -> P, ch);
+        if up.is_null() || rd::<u32>(up, 0x1C) != TAG_CHAR || matches!(rd::<u32>(up, 0x18), x if x == u32::MAX || x == rd::<u32>(ch, 0x18)) {
+            break;
+        }
+        ch = up;
+    }
+    rd(ch, 0x18)
 }
 
 /// Date of the running game in the engine's internal unit.
@@ -130,6 +163,10 @@ impl Province {
     }
     pub unsafe fn fort_level(self) -> i32 {
         rd(self.0, 0xB18)
+    }
+    /// False for sea, wasteland and other provinces without a barony.
+    pub unsafe fn is_barony(self) -> bool {
+        rd::<u8>(self.0, 0x831) != 0 && self.node().is_land()
     }
     pub unsafe fn occupied(self) -> bool {
         rd::<u32>(self.0, 0x9C4) != u32::MAX
@@ -237,4 +274,34 @@ pub unsafe fn hostile(a: P, b: P) -> bool {
 }
 pub unsafe fn friendly(a: P, b: P) -> bool {
     call!(FRIENDLY, fn(P, P) -> u8, a, b) != 0
+}
+
+/// The interface's current map mode.
+pub unsafe fn map_mode(interface: P) -> P {
+    rd(interface, 0x6E0)
+}
+pub unsafe fn map_mode_is(mode: P, key: &str) -> bool {
+    !mode.is_null() && string_is(mode.add(0x18), key)
+}
+/// Which of the game's built-in calculations colours this map mode.
+pub unsafe fn color_mode(mode: P) -> u8 {
+    rd(mode, 0x60)
+}
+/// Compares one of the game's std::string objects.
+pub unsafe fn string_is(s: P, text: &str) -> bool {
+    let data: P = if rd::<u64>(s, 0x18) > 15 { rd(s, 0) } else { s };
+    rd::<u64>(s, 0x10) == text.len() as u64 && std::slice::from_raw_parts(data, text.len()) == text.as_bytes()
+}
+/// Makes the game colour the map again.
+pub unsafe fn redraw_map(interface: P) {
+    wr(interface, 0x16BC0, 1u8)
+}
+#[cfg(feature = "maptest")]
+pub unsafe fn set_map_mode(interface: P, key: &str) {
+    let db = call!(MAP_MODES, fn() -> P,);
+    let hash = call!(KEY_HASH, fn(P, P, i32) -> u32, std::ptr::null_mut(), key.as_ptr() as P, key.len() as i32);
+    let mode = call!(FIND_MODE, fn(P, u32) -> P, db, hash);
+    if map_mode_is(mode, key) {
+        call!(SET_MAP_MODE, fn(P, P) -> (), interface, mode)
+    }
 }
