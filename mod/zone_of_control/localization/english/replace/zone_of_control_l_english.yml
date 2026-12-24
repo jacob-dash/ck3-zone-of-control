@@ -1,0 +1,6 @@
+﻿l_english:
+ PROVINCE_TOOLTIP_NO_PATH_ALL:0 "@warning_icon! #X Cannot march here#!\nThere is no way through, or an enemy fort's [zone_of_control|E] bars it"
+ PROVINCE_TOOLTIP_NO_PATH_SOME:0 "@warning_icon! #X Some of the selected Armies cannot march here#!\nThere is no way through, or an enemy fort's [zone_of_control|E] bars it"
+ game_concept_zone_of_control:0 "Zone of Control"
+ game_concept_zones_of_control:0 "Zones of Control"
+ game_concept_zone_of_control_desc:0 "A [holding|E] with a high [fort_level|E] controls its own [barony|E] and every barony next to it.\n\nAn [army|E] that enters an enemy $game_concept_zone_of_control$ can only:\n$BULLET_WITH_TAB$march to an enemy fort\n$BULLET_WITH_TAB$go back to the barony it entered from\n$BULLET_WITH_TAB$move to a barony close to the one it entered from\n\nTo march past, [occupy|E] the fort. An occupied fort works for its occupier.\n\nThe sea is never controlled, and raiding armies are not stopped."

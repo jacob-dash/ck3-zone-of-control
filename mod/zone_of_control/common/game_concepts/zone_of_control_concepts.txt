@@ -1,0 +1,4 @@
+﻿zone_of_control = {
+	texture = "gfx/interface/window_siege/fort_icon.dds"
+	alias = { zones_of_control }
+}

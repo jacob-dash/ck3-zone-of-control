@@ -1,0 +1,23 @@
+[package]
+name = "zone-of-control"
+version = "0.1.0"
+edition = "2021"
+description = "EU4-style zone of control for Crusader Kings III"
+publish = false
+
+[lib]
+name = "zone_of_control"
+crate-type = ["cdylib"]
+
+[workspace]
+members = ["launcher"]
+
+[profile.release]
+opt-level = 3
+lto = true
+panic = "abort"
+strip = true
+
+[features]
+# Test build: armies try orders that zone of control forbids.
+selftest = []
